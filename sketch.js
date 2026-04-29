@@ -1,4 +1,4 @@
-let baseHue;
+let palette;
 let colorOffsets = [];
 
 let cols, rows;
@@ -6,29 +6,35 @@ let cols, rows;
 function setup() {
   createCanvas(windowWidth, windowHeight);
   rectMode(CENTER);
-  colorMode(HSB, 360, 100, 100, 100);
+  colorMode(RGB, 255, 255, 255, 100);
   noStroke();
 
-  baseHue = random(360);
+  palette = [
+    color(10, 20, 60),     // dark blue
+    color(30, 50, 120),    // blue
+    color(255, 255, 255),  // white
+    color(255, 180, 60),   // orange
+    color(255, 220, 90),   // yellow
+    color(140, 80, 180)    // purple
+  ];
 
   setupGrid();
 }
 
 function setupGrid() {
-  // make grid scale with screen size
-  cols = floor(width / 150);
-  rows = floor(height / 150);
+  cols = floor(width / 160);
+  rows = floor(height / 160);
 
   let total = cols * rows;
 
   colorOffsets = [];
   for (let i = 0; i < total; i++) {
-    colorOffsets[i] = random(-30, 30);
+    colorOffsets[i] = floor(random(palette.length));
   }
 }
 
 function draw() {
-  background(0, 0, 95);
+  background(245);
 
   let cellW = width / cols;
   let cellH = height / rows;
@@ -46,14 +52,22 @@ function draw() {
       let x = i * cellW + cellW / 2;
       let y = j * cellH + cellH / 2;
 
-      let hueShift = baseHue + index * 6 + colorOffsets[index];
+      let baseIndex = colorOffsets[index];
 
-      // OUTER
-      fill((hueShift + 40) % 360, 40, 85);
+      // BUILD COLOR RELATIONSHIP (key change)
+      let outerCol = palette[baseIndex];
+
+      // intentionally contrasting / relational layering
+      let midCol   = palette[(baseIndex + 3) % palette.length]; // strong contrast
+      let innerCol = palette[(baseIndex + 1) % palette.length]; // adjacent shift
+      let coreCol  = palette[(baseIndex + 4) % palette.length]; // secondary contrast
+
+      // OUTER (base identity)
+      fill(outerCol);
       rect(x, y, cellW * 0.9 + breathe * 0.5, cellH * 0.9 + breathe * 0.5);
 
-      // MIDDLE
-      fill((hueShift + 80) % 360, 55, 75);
+      // MIDDLE (contrasting inversion)
+      fill(midCol);
       rect(
         x + mx * 0.3,
         y + my * 0.3,
@@ -61,8 +75,8 @@ function draw() {
         cellH * 0.6 + breathe * 0.3
       );
 
-      // INNER
-      fill((hueShift + 140) % 360, 65, 90);
+      // INNER (harmonic shift)
+      fill(innerCol);
       rect(
         x + mx * 0.6,
         y + my * 0.6,
@@ -70,8 +84,8 @@ function draw() {
         cellH * 0.35 + breathe * 0.2
       );
 
-      // CORE
-      fill((hueShift + 200) % 360, 30, 95);
+      // CORE (final tension point)
+      fill(coreCol);
       rect(
         x + mx,
         y + my,
@@ -81,8 +95,8 @@ function draw() {
     }
   }
 
-  // subtle overlay texture
-  fill(0, 0, 100, 4);
+  // subtle atmospheric overlay
+  fill(255, 255, 255, 5);
   rect(width / 2, height / 2, width, height);
 }
 
@@ -95,7 +109,7 @@ function mousePressed() {
 
   if (i >= 0 && i < cols && j >= 0 && j < rows) {
     let index = i + j * cols;
-    colorOffsets[index] = random(-80, 80);
+    colorOffsets[index] = floor(random(palette.length));
   }
 }
 
